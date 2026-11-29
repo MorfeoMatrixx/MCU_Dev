@@ -1,0 +1,12 @@
+# secrets and build state
+esphome/secrets.yaml
+esphome/.esphome/
+
+# flash dumps and backups (can contain Wi-Fi credentials)
+*.bin
+*.bak
+esphome/backup/
+
+# Python
+__pycache__/
+*.pyc

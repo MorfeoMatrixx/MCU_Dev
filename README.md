@@ -31,6 +31,7 @@ How to *use* the toolchain once it's installed. Installing/repairing the toolcha
 - [Arduino-Pro-Mini.md](Arduino-Pro-Mini.md) — FT232 adapter wiring, auto-reset upload, D13 LED
 - [Arduino-Mega-2560-Pro.md](Arduino-Mega-2560-Pro.md) — CH340 upload, D13 breathing; [Bitlash-on-Mega2560.md](Bitlash-on-Mega2560.md) — interactive serial shell; `tools/bl.py` sends Bitlash commands non-interactively; `tools/usb-serial-list.sh` (also on PATH from `~/bin`) lists USB serial devices
 - [HDC1080-BusPirate.md](HDC1080-BusPirate.md) — Bus Pirate v3.6 I2C wiring (Vpu pin), scan, identifying an unknown sensor from its ID registers, HDC1080 reads and a 20-minute log
+- [Bus-Pirate-v3.md](Bus-Pirate-v3.md) — Bus Pirate v3.6 summary and command cheat-sheet (modes, pins, system commands, bus syntax, per-mode quick sheets; tested vs docs-only marked)
 - [I2C-Probe.md](I2C-Probe.md) — `pirate-i2c-probe`: Bus Pirate I2C scan that identifies chips from an offline knowledge base (`tools/mcu-i2c-devices.txt`, about 100 sensors, IMUs, displays, expanders); read-only ID probes, output devices protected
 - [Maple-Mini-DFU.md](Maple-Mini-DFU.md), [Teensy.md](Teensy.md) — board-specific notes
 - `_archive/` — superseded early docs/scripts (`*.OLD`), kept for reference only

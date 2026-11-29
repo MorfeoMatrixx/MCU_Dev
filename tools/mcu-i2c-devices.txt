@@ -1,0 +1,133 @@
+# mcu-i2c-devices.txt — offline I2C knowledge base for pirate-i2c-probe
+#
+# One device per line, 7 fields separated by " | ". Lines starting with # are comments.
+#   addr  : 7-bit address(es): comma list and/or ranges, e.g. 0x76,0x77  or  0x40-0x4F
+#   name  : chip(s) / typical module
+#   kind  : what it is
+#   probe : "-" (none)  or  REG/LEN/EXPECT
+#             REG    = register bytes to write, hex, e.g. D0 or 010F (16-bit index); "-" = no write, just read
+#             LEN    = bytes to read back
+#             EXPECT = hex pattern, "." = any nibble, alternatives separated by "," (e.g. 56,57,58)
+#           Multi-byte values are listed in the byte order the chip sends them (INA226 die ID 0x2260 -> 2260).
+#   risk  : ok       = writing a register pointer is harmless
+#           nowrite  = chip is (or may share the address with) an OUTPUT device (I/O expander, DAC, mux,
+#                      LED driver, display). Register probes are skipped for the whole address unless
+#                      --allow-risky is given. Read-only probes (REG "-") are always allowed.
+#   ver   : how the ID probe was verified
+#           hw  = run on real hardware here
+#           web = ID register + value confirmed in web sources (vendor/driver source) on 2026-11-28
+#           mem = from datasheet knowledge, NOT re-verified online: treat a mismatch as "check the datasheet"
+#           -   = no probe
+#   note  : Arduino/ESP library, quirks. No "|" characters.
+#
+# Addresses come from the Adafruit I2C_Addresses list and the Tasmota I2C device table (web, 2026-11-28).
+# A scan alone only gives candidates; only the probe turns "possible" into "confirmed".
+#
+# --- Pressure / temperature / humidity ---
+0x76,0x77 | BME280 | T/H/P | D0/1/60 | ok | web | Adafruit_BME280, ESPHome bme280. 0x76 = SDO low, 0x77 = SDO high
+0x76,0x77 | BMP280 | T/P | D0/1/56,57,58 | ok | web | 0x58 production, 0x56/0x57 engineering samples. Often sold as BME280: no humidity
+0x76,0x77 | BME680 / BME688 | T/H/P/gas | D0/1/61 | ok | mem | Adafruit_BME680, Bosch BSEC
+0x77 | BMP180 / BMP085 | P/T | D0/1/55 | ok | web | legacy
+0x76,0x77 | BMP388 | P/T | 00/1/50 | ok | mem | Adafruit_BMP3XX
+0x76,0x77 | BMP390 | P/T | 00/1/60 | ok | web | Adafruit_BMP3XX
+0x76,0x77 | DPS310 / SPL06-007 / HP303B | P/T | 0D/1/10 | ok | mem | Adafruit_DPS310
+0x76,0x77 | MS5611 / MS5607 | P/T | - | ok | - | no ID register: reset 0x1E then PROM at 0xA0-0xAE
+0x60 | MPL3115A2 | P/T | 0C/1/C4 | ok | mem | WHO_AM_I 0x0C
+0x5C,0x5D | LPS22HB / LPS33HW / LPS35HW | P/T | 0F/1/B1 | ok | mem | WHO_AM_I
+0x5C,0x5D | LPS25H | P/T | 0F/1/BD | ok | mem | WHO_AM_I
+0x5F | HTS221 | T/H | 0F/1/BC | ok | mem | WHO_AM_I
+0x40 | HDC1080 | T/H | FF/2/1050 | ok | hw | tested here 2026-11-28. Write 0x00, wait 15 ms, read 4 bytes (T,RH). ID 5449 at 0xFE = TI
+0x40-0x43 | HDC1008 | T/H | FF/2/1000 | ok | mem | superseded by HDC1080
+0x40,0x41 | HDC2010 / HDC2021 / HDC2022 / HDC2080 | T/H | FC/4/4954D007 | ok | mem | different register map from HDC1080. IDs little-endian
+0x40 | Si7021 / Si7020 / Si7013 | T/H | FCC9/2/15..,14..,0D.. | ok | web | electronic ID 2nd access: first byte 15=Si7021 14=Si7020 0D=Si7013
+0x40 | HTU21D / SHT21 / GY-21 | T/H | - | ok | - | no ID register. Si7021 modules answer the same address
+0x44,0x45 | SHT30 / SHT31 / SHT35 | T/H | - | ok | - | command protocol (status F32D), no ID register. Adafruit_SHT31
+0x44 | SHT40 / SHT41 / SHT45 | T/H | - | ok | - | serial number command 0x89 (needs ~1 ms before read)
+0x70 | SHTC3 | T/H | - | ok | - | command protocol
+0x38,0x39 | AHT10 / AHT20 / AHT21 / DHT20 | T/H | -/1/18,1C | ok | web | read-only status byte: 0x18 or 0x1C = calibrated. AHT20 only 0x38. Adafruit_AHTX0
+0x5C | AM2320 / AM2315 | T/H | - | ok | - | sleeps: address NACKs until woken by a dummy write
+0x18-0x1F | MCP9808 | T | 06/2/0054 | ok | web | manufacturer ID 0x0054, device ID (reg 0x07) 0x0400
+0x48-0x4B | TMP117 | T | 0F/2/0117 | ok | mem | device ID register
+0x48-0x4B | ADT7410 | T | 0B/1/CB | ok | mem | ID register (revision in low 3 bits)
+0x48-0x4F | LM75 / TMP102 / PCT2075 | T | - | ok | - | no ID register
+0x60-0x67 | MCP9600 / MCP9601 | thermocouple | 20/2/40..,41.. | ok | mem | device ID + revision
+0x5A | MLX90614 | IR T | - | ok | - | SMBus with PEC. RAM 0x07 = object temp
+0x33 | MLX90640 | IR array | - | ok | - | 32x24 thermal camera
+0x68,0x69 | AMG8833 | IR array | - | ok | - | 8x8 thermal camera (Grid-EYE)
+# --- Light / distance / proximity / gesture ---
+0x23,0x5C | BH1750 | light | - | ok | - | no ID register. Adafruit/hp_BH1750
+0x29 | TSL2591 | light | B2/1/50 | ok | mem | command bit 0xA0 + ID reg 0x12
+0x29,0x39,0x49 | TSL2561 / TSL2560 | light | 8A/1/1.,5. | ok | mem | command bit 0x80 + ID reg 0x0A. 0x1x/0x5x = TSL2561
+0x29 | TCS34725 / TCS34727 | colour | 92/1/44,4D,10 | ok | web | Adafruit_TCS34725. 0x44 = TCS34725, 0x4D = TCS34727
+0x39 | APDS9960 | gesture/prox/colour | 92/1/AB,A8 | ok | web | SparkFun/Adafruit_APDS9960
+0x29 | VL53L0X | ToF distance | C0/1/EE | ok | web | Adafruit_VL53L0X / Pololu VL53L0X. XSHUT needed to change address
+0x29 | VL53L1X | ToF distance | 010F/2/EACC | ok | mem | 16-bit register index. Pololu VL53L1X
+0x29 | VL53L4CD | ToF distance | 010F/2/EBAA | ok | mem | 16-bit register index
+0x29 | VL6180X | ToF / ALS | 00/1/B4 | ok | web | Adafruit_VL6180X
+0x10 | VEML7700 | light | 07/2/81C4 | ok | mem | Adafruit_VEML7700 does not check the ID
+0x10 | VEML6075 | UV | 0C/2/2600 | ok | mem | Adafruit_VEML6075
+0x38,0x39 | VEML6070 | UV | - | ok | - | uses both addresses (command at 0x38, data at 0x38/0x39)
+0x53 | LTR390 | UV / ALS | 06/1/B. | ok | web | upper nibble 0xB
+0x4A,0x4B | MAX44009 | light | - | ok | - | no ID register
+0x57 | MAX30102 / MAX30105 | pulse ox | FF/1/15 | ok | mem | SparkFun_MAX3010x. Part ID register 0xFF
+0x57 | MAX30100 | pulse ox | FF/1/11 | ok | mem | part ID 0x11
+0x60 | Si1145 / Si1146 / Si1147 | UV / proximity | 00/1/45,46,47 | ok | mem | PART_ID
+0x60 | VCNL4040 | proximity / ALS | 0C/2/8601 | ok | mem | ID register 0x0C
+0x73 | PAJ7620 | gesture | 00/2/2076 | ok | mem | address NACKs until woken (dummy write)
+# --- Air quality / gas ---
+0x5A,0x5B | CCS811 | eCO2 / TVOC | 20/1/81 | ok | mem | HW_ID register 0x20. Needs clock stretching: ESP8266 setClockStretchLimit
+0x52,0x53 | ENS160 | air quality | 00/2/6001 | ok | mem | PART_ID 0x0160 little-endian
+0x58 | SGP30 | VOC / eCO2 | - | ok | - | command protocol (serial 0x3682)
+0x59 | SGP40 / SGP41 | VOC | - | ok | - | command protocol
+0x61 | SCD30 | CO2 / T / H | - | ok | - | clock stretching needed
+0x62 | SCD40 / SCD41 | CO2 / T / H | - | ok | - | command protocol
+0x69 | SPS30 | particles | - | ok | - | command protocol
+0x12 | PMSA003I | particles | - | ok | - | Plantower I2C variant
+# --- IMU / magnetometer / accelerometer ---
+0x68,0x69 | MPU6050 | 6-axis IMU | 75/1/68 | ok | web | WHO_AM_I. Adafruit_MPU6050, MPU6050_light
+0x68,0x69 | MPU6050 clone? | 6-axis IMU | 75/1/98,72 | ok | web | some GY-521 boards report 0x98 (seen on a forum) / 0x72
+0x68,0x69 | MPU6500 | 6-axis IMU | 75/1/70 | ok | web | WHO_AM_I
+0x68,0x69 | MPU9250 / MPU9255 | 9-axis IMU | 75/1/71,73 | ok | web | 0x71 = MPU9250, 0x73 = MPU9255. Magnetometer is a second chip at 0x0C
+0x68,0x69 | MPU6886 | 6-axis IMU | 75/1/19 | ok | mem | M5Stack
+0x68,0x69 | ICM-20948 | 9-axis IMU | 00/1/EA | ok | mem | WHO_AM_I at reg 0x00 (bank 0)
+0x68,0x69 | ICM-42688 | 6-axis IMU | 75/1/47 | ok | mem | WHO_AM_I
+0x68,0x69 | BMI160 | 6-axis IMU | 00/1/D1 | ok | mem | CHIP_ID
+0x6A,0x6B | LSM6DS3 / LSM6DS33 | 6-axis IMU | 0F/1/69 | ok | web | WHO_AM_I. Adafruit_LSM6DS
+0x6A,0x6B | LSM6DSL / LSM6DS3TR-C | 6-axis IMU | 0F/1/6A | ok | mem | WHO_AM_I
+0x6A,0x6B | LSM6DSOX / LSM6DSO | 6-axis IMU | 0F/1/6C | ok | web | WHO_AM_I
+0x6A,0x6B | LSM9DS1 (accel+gyro) | 9-axis IMU | 0F/1/68 | ok | web | magnetometer is a second chip at 0x1C or 0x1E
+0x6A,0x6B | L3GD20H | gyro | 0F/1/D7 | ok | mem | WHO_AM_I
+0x18,0x19 | LIS3DH / LIS2DH12 | accelerometer | 0F/1/33 | ok | mem | WHO_AM_I. Adafruit_LIS3DH
+0x1D,0x53 | ADXL345 | accelerometer | 00/1/E5 | ok | mem | DEVID. Adafruit_ADXL345
+0x1C,0x1D | MMA8451 / MMA8452 / MMA8453 | accelerometer | 0D/1/1A,2A,3A | ok | mem | WHO_AM_I: 1A=8451 2A=8452 3A=8453
+0x28,0x29 | BNO055 | 9-axis fusion IMU | 00/1/A0 | ok | mem | CHIP_ID. Adafruit_BNO055
+0x4A,0x4B | BNO085 / BNO080 | fusion IMU | - | ok | - | SHTP protocol, no register map
+0x1E | HMC5883L | magnetometer | 0A/3/483433 | ok | mem | ID A/B/C = "H43". Many boards sold as HMC5883L are QMC5883L
+0x0D | QMC5883L | magnetometer | 0D/1/FF | ok | mem | chip ID register
+0x1C,0x1E | LIS3MDL / LSM9DS1 (mag) | magnetometer | 0F/1/3D | ok | web | WHO_AM_I
+0x1E | LIS2MDL / LSM303AGR (mag) | magnetometer | 4F/1/40 | ok | mem | WHO_AM_I
+0x0E | MAG3110 | magnetometer | 07/1/C4 | ok | mem | WHO_AM_I
+# --- Touch / UI / power monitors / ADC ---
+0x5A-0x5D | MPR121 | 12-ch capacitive touch | 5D/1/24 | ok | web | CONFIG2 reset value, as checked by Adafruit_MPR121
+0x28-0x2D | CAP1188 | 8-ch capacitive touch | FD/1/50 | ok | mem | product ID
+0x38 | FT6206 / FT6236 | touch controller | A8/1/11 | ok | mem | vendor ID. Shares 0x38 with AHT20 and PCF8574A
+0x40-0x4F | INA219 | current/power | 00/2/399F | ok | mem | no ID register: matches only the power-on default config
+0x40-0x4F | INA226 | current/power | FF/2/2260 | ok | mem | die ID. Manufacturer ID at 0xFE = 5449 (TI)
+0x40-0x4F | INA260 | current/power | FF/2/2270 | ok | mem | die ID
+0x40-0x43 | INA3221 | 3-ch current | FF/2/3220 | ok | mem | die ID
+0x48-0x4B | ADS1115 / ADS1015 | 16/12-bit ADC | 01/2/8583 | ok | mem | no ID register: matches only the power-on default config
+0x36 | MAX17043 / MAX17048 | LiPo fuel gauge | - | ok | - |
+# --- Outputs: I/O expanders, DAC, PWM, mux, displays (risk = nowrite) ---
+0x3C,0x3D | SSD1306 / SSD1309 / SSD1315 / SH1106 / SSD1305 | OLED | - | nowrite | - | cannot be told apart by scan. SH1106 has a 132-column RAM (2 px offset). U8g2 or Adafruit_SSD1306
+0x20-0x27 | PCF8574 (+ LCD backpack) | I/O expander / HD44780 LCD | - | nowrite | - | LCD backpacks are usually 0x27 or 0x3F. LiquidCrystal_I2C. Writing changes outputs (relays!)
+0x38-0x3F | PCF8574A (+ LCD backpack) | I/O expander / HD44780 LCD | - | nowrite | - | PCF8574A range. Writing changes outputs
+0x20-0x27 | MCP23008 / MCP23017 | I/O expander | - | nowrite | - | Adafruit_MCP23X17
+0x48-0x4F | PCF8591 | 8-bit ADC + DAC | - | nowrite | - | control byte sets the DAC output
+0x60-0x67 | MCP4725 / MCP4728 | DAC | - | nowrite | - | writes change the analog output
+0x40-0x47 | PCA9685 | 16-ch PWM / servo driver | 00/1/11 | ok | mem | MODE1 reset value 0x11. Adafruit_PWMServoDriver. Also answers on 0x70 (all-call). Pointer write only: harmless
+0x70-0x77 | HT16K33 | LED matrix / 7-seg driver | - | nowrite | - | single byte writes are commands (display on/off, dimming)
+0x70-0x77 | TCA9548A / PCA9548A | I2C multiplexer | - | nowrite | - | a write selects the channel: changes which devices are visible
+# --- RTC / memory ---
+0x68 | DS3231 / DS1307 / PCF8523 | RTC | - | ok | - | 0x68 also used by MPU/ICM. ZS-042 DS3231 modules also carry an AT24C32 at 0x57
+0x51 | PCF8563 / BM8563 / PCF85063 | RTC | - | ok | - |
+0x50-0x57 | 24Cxx EEPROM / MB85RC FRAM | storage | - | ok | - | no ID register. Never write data bytes while probing

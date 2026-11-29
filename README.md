@@ -35,5 +35,24 @@ How to *use* the toolchain once it's installed. Installing/repairing the toolcha
 - [Maple-Mini-DFU.md](Maple-Mini-DFU.md), [Teensy.md](Teensy.md) — board-specific notes
 - `_archive/` — superseded early docs/scripts (`*.OLD`), kept for reference only
 
+## Sketches
+
+`sketches/` holds one **symlink per sketch folder**; the real files stay in `~/Arduino/<name>/` (the single source of truth, with its own git repo there). Git stores these links as paths only, so the sketch history lives in the `~/Arduino` repo, not here. Wi-Fi/MQTT credentials (`secrets.h`) and `libraries/` are git-ignored there.
+
+| Sketch | Target | What it does | Doc |
+|---|---|---|---|
+| `blink_p1` | ATtiny85 @ 8 MHz | blink the LED on PB1 | [ATtiny85-USBasp-Programming.md](ATtiny85-USBasp-Programming.md) |
+| `blink_p3_p4` | ATtiny85 @ 1 MHz | alternate LEDs on PB3 / PB4 | [ATtiny85-USBasp-Programming.md](ATtiny85-USBasp-Programming.md) |
+| `digispark_breathe` | Digispark | P1 LED breathing | [Digispark.md](Digispark.md) |
+| `baudfinder`, `baudscan` | Digispark | autobaud finders (`U` character / ordinary text) | [Digispark.md](Digispark.md) |
+| `promicro_test`, `promicro_breathe`, `promicro_breathe_plot` | Pro Micro | upload test, RX/TX LED breathing, Serial Plotter variant | [Arduino-Pro-Micro.md](Arduino-Pro-Micro.md) |
+| `promini_breathe` | Pro Mini | D13 breathing (Timer1 PWM) | [Arduino-Pro-Mini.md](Arduino-Pro-Mini.md) |
+| `mega2560_test`, `mega2560_breathe` | Mega 2560 PRO | upload test, D13 breathing | [Arduino-Mega-2560-Pro.md](Arduino-Mega-2560-Pro.md) |
+| `mega2560_bitlash` | Mega 2560 PRO | Bitlash serial shell | [Bitlash-on-Mega2560.md](Bitlash-on-Mega2560.md) |
+| `led_tune` | ESP-12 module | RGB LED colour tuning over serial, driven by `tools/mcu-led-tune.sh` | — |
+| `freezer_temp`, `fridge_temp` | ESP-12 (ESP8266) | up to two DS18B20 probes + RGB status LED, publish to Home Assistant MQTT and Adafruit IO; credentials in `secrets.h` (not in git) | — (status not recorded in these docs) |
+
+The first freezer version that ran in the freezer is kept as `esp12-recovery/freezer_temp_v1-running-in-freezer.ino.bak` (the `.bak` is git-ignored). Test status for the board sketches is in the Status column of the tool table above.
+
 ## Adding a new chip or board
 Copy `ATtiny85-USBasp-Programming.md` as a template (wiring → pin numbers → speed/fuses → workflow → troubleshooting), add a row to the table above, and record **what was actually tested** vs. assumed.

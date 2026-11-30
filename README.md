@@ -15,7 +15,7 @@ How to *use* the toolchain once it's installed. Installing/repairing the toolcha
 | Other AVR (Uno, Nano, ATmega) | `arduino-cli` (`arduino:avr`) | `arduino-cli upload`, `avrdude` | [Arduino-CLI-and-Boards.md](Arduino-CLI-and-Boards.md) | core installed (same flow as Pro Micro), not yet used |
 | ESP32 / ESP8266 | `arduino-cli` or PlatformIO | `esptool`, `arduino-cli upload` | [Tool-Cheatsheet.md](Tool-Cheatsheet.md) | cores installed, not yet used |
 | **ESP-01** (ESP8266EX, CH340 adapter) + ESPHome | `esphome compile` (pipx) | `esphome run … --device esp01-test.local` (OTA), first flash `esphome upload --device /dev/ttyUSB0` | [ESP01-ESPHome.md](ESP01-ESPHome.md) | **tested** (2026-11-23): flash backup, serial flash, Wi-Fi join, onboard LED; `power_on` event tested on the second module; onboard LED on GPIO1 tested; button presses, relay and GPIO2 "LED" switch **untested** (no hardware wired yet); second module `esp02-test` has 512 KB flash, USB updates only |
-| **HDC1080** temp/humidity sensor (I2C, 0x40) via Bus Pirate v3.6 | — (exploration with pyserial; no sketch) | Bus Pirate terminal commands at 115200, `/dev/ttyUSB0` | [HDC1080-BusPirate.md](HDC1080-BusPirate.md) | **tested** (2026-11-28): scan, ID registers, T/RH reads, 20-minute log; config-register writes, Arduino sketch and 400 kHz **untested**; Vpu wire was not making contact (read 2.3 V) |
+| **HDC1080** temp/humidity sensor (I2C, 0x40) via Bus Pirate v3.6 | — (exploration with pyserial; no sketch) | Bus Pirate terminal commands at 115200, `/dev/ttyUSB0` | [HDC1080-BusPirate.md](bus-pirate/HDC1080-BusPirate.md) | **tested** (2026-11-28): scan, ID registers, T/RH reads, 20-minute log; config-register writes, Arduino sketch and 400 kHz **untested**; Vpu wire was not making contact (read 2.3 V) |
 | STM32 (ST-Link) | `arduino-cli` (STM32 core) or PlatformIO | `st-flash`, `openocd`, `dfu-util` | [Tool-Cheatsheet.md](Tool-Cheatsheet.md) | core installed, not yet used |
 | Maple Mini | Arduino IDE 1.8.19 + Arduino_STM32 (GUI, laptop) | `dfu-util` | [Maple-Mini-DFU.md](Maple-Mini-DFU.md) | not yet used |
 | Teensy 2/3 | `arduino-cli` (`teensy:avr`) | `teensy_loader_cli` | [Teensy.md](Teensy.md) | core installed, not yet used |
@@ -30,9 +30,11 @@ How to *use* the toolchain once it's installed. Installing/repairing the toolcha
 - [Digispark.md](Digispark.md) — Micronucleus USB upload, P1 LED, USB serial (DigiCDC, needs a one-word patch), autobaud finders (baudfinder for `U`, baudscan for ordinary text)
 - [Arduino-Pro-Mini.md](Arduino-Pro-Mini.md) — FT232 adapter wiring, auto-reset upload, D13 LED
 - [Arduino-Mega-2560-Pro.md](Arduino-Mega-2560-Pro.md) — CH340 upload, D13 breathing; [Bitlash-on-Mega2560.md](Bitlash-on-Mega2560.md) — interactive serial shell; `tools/bl.py` sends Bitlash commands non-interactively; `tools/usb-serial-list.sh` (also on PATH from `~/bin`) lists USB serial devices
-- [HDC1080-BusPirate.md](HDC1080-BusPirate.md) — Bus Pirate v3.6 I2C wiring (Vpu pin), scan, identifying an unknown sensor from its ID registers, HDC1080 reads and a 20-minute log
-- [Bus-Pirate-v3.md](Bus-Pirate-v3.md) — Bus Pirate v3.6 summary and command cheat-sheet (modes, pins, system commands, bus syntax, per-mode quick sheets; tested vs docs-only marked)
-- [I2C-Probe.md](I2C-Probe.md) — `pirate-i2c-probe`: Bus Pirate I2C scan that identifies chips from an offline knowledge base (`tools/mcu-i2c-devices.txt`, about 100 sensors, IMUs, displays, expanders); read-only ID probes, output devices protected
+- [HDC1080-BusPirate.md](bus-pirate/HDC1080-BusPirate.md) — Bus Pirate v3.6 I2C wiring (Vpu pin), scan, identifying an unknown sensor from its ID registers, HDC1080 reads and a 20-minute log
+- [Bus-Pirate-v3.md](bus-pirate/Bus-Pirate-v3.md) — Bus Pirate v3.6 summary and command cheat-sheet (modes, pins, system commands, bus syntax, per-mode quick sheets; tested vs docs-only marked)
+- `bus-pirate/labels/bus-pirate-v3-header-strips.pdf` — only the two header strips, 1:1 on a 5.5 x 4.3 in sticker sheet
+- `bus-pirate/labels/bus-pirate-v3-labels.pdf` — real-size A4 print: Bus Pirate header strips (2.54 mm columns), probe-cable legend, pin function per mode; regenerate with `bus-pirate/labels/bus-pirate-v3-labels.py`
+- [I2C-Probe.md](bus-pirate/I2C-Probe.md) — `pirate-i2c-probe`: Bus Pirate I2C scan that identifies chips from an offline knowledge base (`bus-pirate/mcu-i2c-devices.txt`, about 100 sensors, IMUs, displays, expanders); read-only ID probes, output devices protected
 - [Maple-Mini-DFU.md](Maple-Mini-DFU.md), [Teensy.md](Teensy.md) — board-specific notes
 - `_archive/` — superseded early docs/scripts (`*.OLD`), kept for reference only
 

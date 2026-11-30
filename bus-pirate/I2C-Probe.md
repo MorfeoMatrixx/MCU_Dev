@@ -1,6 +1,6 @@
 # pirate-i2c-probe: I2C scan and identify with an offline knowledge base
 
-Tested on the laptop, **2026-11-28**, with a Bus Pirate v3.6 (`/dev/ttyUSB0`, firmware v6.1) and an HDC1080 board at 0x40. Source: `tools/pirate-i2c-probe.py` (command `pirate-i2c-probe`) and its knowledge base `tools/mcu-i2c-devices.txt` (linked beside it in `~/bin`). Needs only `python3` + `pyserial`; no network at run time.
+Tested on the laptop, **2026-11-28**, with a Bus Pirate v3.6 (`/dev/ttyUSB0`, firmware v6.1) and an HDC1080 board at 0x40. Source: `pirate-i2c-probe.py` (command `pirate-i2c-probe`) and its knowledge base `mcu-i2c-devices.txt` (linked beside it in `~/bin`). Needs only `python3` + `pyserial`; no network at run time.
 
 ## Usage
 

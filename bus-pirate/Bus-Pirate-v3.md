@@ -23,7 +23,9 @@ Extras that work in any mode: power supplies (3.3 V, 5 V), switchable pull-ups t
 
 Binary/script mode also lets other tools drive it (`avrdude -c buspirate`, `flashrom -p buspirate_spi`, OpenOCD): **docs, untested here**. For AVR ISP you already have the USBasp, which is faster.
 
-## 2. The 10-pin header and probe cable (tested: from the `v` command output)
+## 2. The 10-pin header and probe cable (pin names tested; cable colours are the firmware's legend, not checked on the physical cable)
+
+Colours below are what the `v` command prints for pins 1 to 10 (brown ... black). One web source lists the reverse scheme (black = GND, brown = MISO) and another notes that cable colours differ between Bus Pirate versions, so **check wire 1 on your own cable** before trusting a colour. A printable real-size label is in `labels/` (see README).
 
 | Cable colour | Pin | Notes |
 |---|---|---|

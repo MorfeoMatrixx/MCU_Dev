@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="139.70mm" height="109.22mm" viewBox="0 0 139.70 109.22">
+<rect x="0.00" y="0.00" width="139.70" height="109.22" fill="#fff" stroke="none" stroke-width="0.15"/>
+<rect x="10.00" y="10.00" width="12.70" height="36.00" fill="#fafafa" stroke="#000" stroke-width="0.12" stroke-dasharray="0.8,0.5"/>
+<rect x="10.00" y="42.40" width="12.70" height="3.60" fill="#e6e6e6" stroke="none" stroke-width="0"/>
+<line x1="10.00" y1="42.40" x2="22.70" y2="42.40" stroke="#000" stroke-width="0.2"/>
+<text x="11.27" y="44.85" font-family="DejaVu Sans Condensed, DejaVu Sans, sans-serif" font-size="1.7" font-weight="bold" fill="#000" text-anchor="middle">1</text>
+<text transform="translate(11.95,41.50) rotate(-90)" font-family="DejaVu Sans Condensed, DejaVu Sans, sans-serif" text-anchor="start"><tspan font-weight="bold" font-size="1.95">GND</tspan><tspan fill="#444" font-size="1.6"> · 0 V · ALL MODES</tspan></text>
+<line x1="12.54" y1="10.00" x2="12.54" y2="46.00" stroke="#bbb" stroke-width="0.08"/>
+<text x="13.81" y="44.85" font-family="DejaVu Sans Condensed, DejaVu Sans, sans-serif" font-size="1.7" font-weight="bold" fill="#000" text-anchor="middle">3</text>
+<text transform="translate(14.49,41.50) rotate(-90)" font-family="DejaVu Sans Condensed, DejaVu Sans, sans-serif" text-anchor="start"><tspan font-weight="bold" font-size="1.95">5V</tspan><tspan fill="#444" font-size="1.6"> · +5 V OUT · W</tspan></text>
+<line x1="15.08" y1="10.00" x2="15.08" y2="46.00" stroke="#bbb" stroke-width="0.08"/>
+<text x="16.35" y="44.85" font-family="DejaVu Sans Condensed, DejaVu Sans, sans-serif" font-size="1.7" font-weight="bold" fill="#000" text-anchor="middle">5</text>
+<text transform="translate(17.03,41.50) rotate(-90)" font-family="DejaVu Sans Condensed, DejaVu Sans, sans-serif" text-anchor="start"><tspan font-weight="bold" font-size="1.95">Vpu</tspan><tspan fill="#444" font-size="1.6"> · PULL-UP SUPPLY · P</tspan></text>
+<line x1="17.62" y1="10.00" x2="17.62" y2="46.00" stroke="#bbb" stroke-width="0.08"/>
+<text x="18.89" y="44.85" font-family="DejaVu Sans Condensed, DejaVu Sans, sans-serif" font-size="1.7" font-weight="bold" fill="#000" text-anchor="middle">7</text>
+<text transform="translate(19.57,41.50) rotate(-90)" font-family="DejaVu Sans Condensed, DejaVu Sans, sans-serif" text-anchor="start"><tspan font-weight="bold" font-size="1.95">CLK</tspan><tspan fill="#444" font-size="1.6"> · SCL · SCLK · SK</tspan></text>
+<line x1="20.16" y1="10.00" x2="20.16" y2="46.00" stroke="#bbb" stroke-width="0.08"/>
+<text x="21.43" y="44.85" font-family="DejaVu Sans Condensed, DejaVu Sans, sans-serif" font-size="1.7" font-weight="bold" fill="#000" text-anchor="middle">9</text>
+<text transform="translate(22.11,41.50) rotate(-90)" font-family="DejaVu Sans Condensed, DejaVu Sans, sans-serif" text-anchor="start"><tspan font-weight="bold" font-size="1.95">CS</tspan><tspan fill="#444" font-size="1.6"> · CS · RST</tspan></text>
+<rect x="30.70" y="10.00" width="12.70" height="36.00" fill="#fafafa" stroke="#000" stroke-width="0.12" stroke-dasharray="0.8,0.5"/>
+<rect x="30.70" y="10.00" width="12.70" height="3.60" fill="#e6e6e6" stroke="none" stroke-width="0"/>
+<line x1="30.70" y1="13.60" x2="43.40" y2="13.60" stroke="#000" stroke-width="0.2"/>
+<text x="31.97" y="12.45" font-family="DejaVu Sans Condensed, DejaVu Sans, sans-serif" font-size="1.7" font-weight="bold" fill="#000" text-anchor="middle">2</text>
+<text transform="translate(32.65,14.50) rotate(-90)" font-family="DejaVu Sans Condensed, DejaVu Sans, sans-serif" text-anchor="end"><tspan fill="#444" font-size="1.6">+3.3 V OUT · W · </tspan><tspan font-weight="bold" font-size="1.95">3V3</tspan></text>
+<line x1="33.24" y1="10.00" x2="33.24" y2="46.00" stroke="#bbb" stroke-width="0.08"/>
+<text x="34.51" y="12.45" font-family="DejaVu Sans Condensed, DejaVu Sans, sans-serif" font-size="1.7" font-weight="bold" fill="#000" text-anchor="middle">4</text>
+<text transform="translate(35.19,14.50) rotate(-90)" font-family="DejaVu Sans Condensed, DejaVu Sans, sans-serif" text-anchor="end"><tspan fill="#444" font-size="1.6">VOLTMETER 0-6 V · d · </tspan><tspan font-weight="bold" font-size="1.95">ADC</tspan></text>
+<line x1="35.78" y1="10.00" x2="35.78" y2="46.00" stroke="#bbb" stroke-width="0.08"/>
+<text x="37.05" y="12.45" font-family="DejaVu Sans Condensed, DejaVu Sans, sans-serif" font-size="1.7" font-weight="bold" fill="#000" text-anchor="middle">6</text>
+<text transform="translate(37.73,14.50) rotate(-90)" font-family="DejaVu Sans Condensed, DejaVu Sans, sans-serif" text-anchor="end"><tspan fill="#444" font-size="1.6">I/O · FREQ IN · PWM · </tspan><tspan font-weight="bold" font-size="1.95">AUX</tspan></text>
+<line x1="38.32" y1="10.00" x2="38.32" y2="46.00" stroke="#bbb" stroke-width="0.08"/>
+<text x="39.59" y="12.45" font-family="DejaVu Sans Condensed, DejaVu Sans, sans-serif" font-size="1.7" font-weight="bold" fill="#000" text-anchor="middle">8</text>
+<text transform="translate(40.27,14.50) rotate(-90)" font-family="DejaVu Sans Condensed, DejaVu Sans, sans-serif" text-anchor="end"><tspan fill="#444" font-size="1.6">SDA · TX · OWD · DI · </tspan><tspan font-weight="bold" font-size="1.95">MOSI</tspan></text>
+<line x1="40.86" y1="10.00" x2="40.86" y2="46.00" stroke="#bbb" stroke-width="0.08"/>
+<text x="42.13" y="12.45" font-family="DejaVu Sans Condensed, DejaVu Sans, sans-serif" font-size="1.7" font-weight="bold" fill="#000" text-anchor="middle">10</text>
+<text transform="translate(42.81,14.50) rotate(-90)" font-family="DejaVu Sans Condensed, DejaVu Sans, sans-serif" text-anchor="end"><tspan fill="#444" font-size="1.6">RX · DO · </tspan><tspan font-weight="bold" font-size="1.95">MISO</tspan></text>
+</svg>

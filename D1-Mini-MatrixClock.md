@@ -39,6 +39,12 @@ Porting later: sprites are small ASCII tables, scenes are pure functions of elap
 
 ## Wiring (D1 mini)
 
+The old module the harness was built for, and the board that replaces it (pin labels as printed). The seller's photo of the D1 mini Pro says "4M", but the chip is really 16 MB (see Build / flash).
+
+| Old: ATmega328 "extra core" ([full size](ATMEGA328_ExtraCore.jpg)) | New: Wemos D1 mini Pro ([full size](Wemos_D1_Mini-Pro_4MB.png)) |
+|---|---|
+| <img src="ATMEGA328_ExtraCore.jpg" alt="ATmega328 extra core module with pin labels" width="380"> | <img src="Wemos_D1_Mini-Pro_4MB.png" alt="Wemos D1 mini Pro, front and back, with pin labels" width="260"> |
+
 | Part | Pin | Notes |
 |---|---|---|
 | MAX7219 CLK / DIN / CS | **D5** / **D7** / **D8** | hardware SPI (Uno 13/11/10). D8 must be low at boot — fine for the module's CS line. |

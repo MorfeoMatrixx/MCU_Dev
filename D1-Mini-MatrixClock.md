@@ -25,9 +25,9 @@ Clock `HH:MM` for 10 s (colon blinks 1 s on / 1 s off) → one scroll of `Dom 20
 | OTA | ArduinoOTA on port 8266, password `OTA_PASS` from `secrets.h` (required, ≥ 8 chars: the build fails without it). The matrix shows `OTA` + a progress bar; on failure `ERR` for 2 s and the clock carries on. Speed, brightness and WiFi settings survive an update (LittleFS is a separate partition). The web page's Estado card shows the running firmware's build time. |
 | Web | `http://clockmatrix.local` or the IP (scrolled once after each WiFi connect). Optional `WEB_TOKEN` in `secrets.h` → POSTs need header `X-Token` (page: Token field). |
 
-## Christmas theme (simulator only, not in the firmware yet)
+## Christmas theme
 
-Designed in `sim/effects.py`; preview with `python3 sim/matrix_sim.py` (add `--date 2026-12-25` to fake the day, `--gif clock,tree,… out.gif 8` to render animated previews). Auto-active 1 Dec – 6 Jan; page card *Navidad* (hidden when the device reports no theme) picks Auto / Siempre / Apagado, toggles the lights and the scenes, and previews each scene.
+Runs in the firmware (`fx.h`, a C++ port of `sim/effects.py`) and in the desktop simulator (`python3 sim/matrix_sim.py`; `--date 2026-12-25` fakes the day, `--gif clock,tree,… out.gif 8` renders previews). Theme **mode** on the page's *Navidad* card (stored in flash): *Auto* = 1 Dec – 6 Jan, *Siempre*, *Apagado*; the lights and the scenes can be switched off separately, and the card's buttons play any scene right now, on any day (`POST /api/scene name=tree|sleigh|gift|stars|fireworks`, `POST /api/theme mode=auto|on|off garland=0|1 scenes=0|1`).
 
 | Effect | What it does |
 |---|---|
@@ -35,7 +35,7 @@ Designed in `sim/effects.py`; preview with `python3 sim/matrix_sim.py` (add `--d
 | Scenes | one per cycle between clock and scroll, rotating: **tree** (3 trees, blinking ornaments and star), **sleigh** (Santa + 2 reindeer, Rudolph's nose blinks, sparkle trail), **gift** (pulsing bow, sparkle bursts), **stars** (twinkles, star of Bethlehem, shooting stars), **fireworks** (only in the automatic rotation 1–6 Jan; the page button plays it any day: rockets, two-ring bursts, a four-burst finale, then the new-year number, e.g. `2027`) |
 | Countdown | added to the scroll: `Faltan 2 dias para Navidad`, `Hoy es Nochebuena!`, `Feliz Navidad!`, `Faltan N dias para 2027`, `Feliz 2027!`, `Faltan N dias para Reyes`, `Feliz Dia de Reyes!` |
 
-Porting later: sprites are small ASCII tables, scenes are pure functions of elapsed time, so they map directly to C++ in the non-blocking display loop. Cost to watch: one `dilate` per frame is cheap on 40×8, but the scene scheduler must not run during the weather fetch.
+**Firmware design.** All drawing goes into a 40-byte framebuffer (`fxBuf`) that `present()` copies to the panel only when it changed: the effects must read pixels back, which `Max72xxPanel` does not allow. Text uses the same 5×7 glyph table as Adafruit_GFX (checked byte-identical for ASCII 32–126). Scenes are stateless functions of the elapsed time with hash-based "randomness" (no per-scene state in RAM); the display loop stays non-blocking (clock → scene → scroll). `sim/fx_check.py` compiles `fx.h` on the PC and compares it with the simulator: tree and gift frames, clock text with the lights, and the holiday text for every day of 2026–2028 match exactly (the sleigh, stars and fireworks use different random generators, so they are only checked by eye on a GIF).
 
 ## Wiring (D1 mini)
 
@@ -91,7 +91,7 @@ Libraries (installed 2026-12-20): Adafruit GFX 2.0.1, Adafruit BusIO 1.17.4, RTC
 | Firmware compiles (`esp8266:esp8266:d1_mini`, core 3.1.2) | **tested** (2026-12-20): 512 KB image |
 | Display / scroll / message-timer / speed logic | **tested in the desktop mockup only** (headless dump + GUI + curl against the mockup's identical API) |
 | Web page rendering | **tested** in a browser against the mockup server; not served by the ESP yet |
-| Christmas effects (lights, 5 scenes incl. fireworks, countdown) | **tested in the desktop mockup only**; not implemented in the firmware; sprite art is a first pass judged at LED resolution on screen, not on the real modules |
+| Christmas effects in the firmware (lights, 5 scenes incl. fireworks, countdown, theme API and page card) | **running on the device** (2026-12-24, sent over the air, 533 KB, RAM 43%): every scene starts from the API and runs its designed duration (tree 8 s, sleigh 5.7, gift 7, stars 8, fireworks 10), an automatic cycle goes clock 10 s → scene → scroll with the rotation tree → sleigh → gift → stars (fireworks skipped outside 1–6 Jan), theme mode / lights / scenes switches take effect. The C++ code matches the simulator on the PC (`fx_check.py`). **How it looks on the matrix** and whether the theme settings survive a reboot were **not checked from the session** (the display is not visible to Claude; USB was unplugged before the reboot test) |
 | OTA build (ArduinoOTA + progress bar + password guard) | **compiles** (2026-12-24, 524 KB of the 1019 KB limit); the guard was checked to reject a missing and a too-short `OTA_PASS`; **OTA tested on the device** (2026-12-24): 520 KB sent over WiFi, clock back in ~4 s on the new build, settings kept. (`espota.py -r` prints thousands of progress characters: leave it off) |
 | Flash to the D1 mini (USB, bare board, flags LDR/RTC off) | **tested** (2026-12-24): hash verified, boots; serial log shows banner, build stamp and `features` line |
 | IP announcement on the matrix, status LED, button IP | serial side **tested** (2026-12-24: `IP 192.168.1.173` printed right after `WiFi up`; one weather fetch at boot); matrix scroll, button path and LED **untested** (display and button not wired; the user can eyeball the LED) |

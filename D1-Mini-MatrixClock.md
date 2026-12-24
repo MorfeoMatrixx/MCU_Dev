@@ -16,10 +16,13 @@ Clock `HH:MM` for 10 s (colon blinks 1 s on / 1 s off) → one scroll of `Dom 20
 | RTC backup | DS1307: read at boot (RTC holds UTC), written after every NTP sync. If absent the clock still works from NTP. |
 | Weather | Open-Meteo, no key, every 30 min (retry 2 min); dropped from the scroll if WiFi is down or data is > 2 h old. Fetched only while the clock is showing (the TLS handshake stalls the loop for ~1 s). |
 | Push text | Page field *Segundos*: message stays N seconds; empty = until cleared. A new push restarts the timers of all queued messages. Max 8 messages × 120 chars. Accents are folded to ASCII (the 5×7 font has none). |
-| Clear | **Button on D6 to GND**, or the page's *Borrar todo*. Shows `CLR` for 0.7 s. |
+| Clear | **Button on D6 to GND**, or the page's *Borrar todo*. Button: shows `CLR` for 0.7 s, then scrolls the IP (see next row). |
+| IP on the matrix | A dedicated scroll `IP 192.168.1.x` right after WiFi connects at power-on, after every reconnect, and after the clear button. If there is no WiFi it says `AP MatrixClock-Setup 192.168.4.1` (AP up) or `sin WiFi`. The IP is also printed on serial. |
+| Status LED | Blue onboard LED (GPIO2/D4, active low) **lit while connected to WiFi**, off otherwise. (The user's standard for ESP modules.) D4 is therefore not free for other uses. |
 | Speed | Page slider, 7–50 columns/s, default 20 (= the original 50 ms step). Saved to flash. |
 | Brightness | Page slider 0–15 or Auto (LDR on A0, same mapping as the original sketch). Saved to flash. |
-| WiFi | `secrets.h` is the default; the page's WiFi card stores new credentials in LittleFS (`/config.json`) and reconnects. If WiFi is down for 60 s the clock opens AP `MatrixClock-Setup` (pw `matrixclock`, page at `192.168.4.1`) and says so in the scroll. |
+| WiFi | `secrets.h` is the default; the page's WiFi card stores new credentials in LittleFS (`/config.json`) and reconnects. If WiFi is down for 60 s the clock opens AP `MatrixClock-Setup` (pw `matrixclock`, page at `192.168.4.1`) and says so in the scroll. The AP runs **AP-only** (a station that keeps scanning for its network steals the radio and the AP drops packets); the real WiFi is retried for 20 s every 5 min, never while a phone is connected to the AP, and saving credentials on the page triggers an immediate attempt. |
+| OTA | ArduinoOTA on port 8266, password `OTA_PASS` from `secrets.h` (required, ≥ 8 chars: the build fails without it). The matrix shows `OTA` + a progress bar; on failure `ERR` for 2 s and the clock carries on. Speed, brightness and WiFi settings survive an update (LittleFS is a separate partition). The web page's Estado card shows the running firmware's build time. |
 | Web | `http://clockmatrix.local` or the IP (scrolled once after each WiFi connect). Optional `WEB_TOKEN` in `secrets.h` → POSTs need header `X-Token` (page: Token field). |
 
 ## Christmas theme (simulator only, not in the firmware yet)
@@ -48,6 +51,11 @@ MAX7219 logic-high needs ≈ 3.5 V and the ESP gives 3.3 V: marginal but usually
 
 ## Build / flash
 
+**Feature flags** at the top of the sketch: `ENABLE_LDR` and `ENABLE_RTC` (default **0** for the first bring-up with only the display wired). A disabled part's pins are never touched: no `Wire`/I²C init, no `A0` reads, "Auto (LDR)" is refused and hidden on the page, brightness stays at a fixed level 3. Override per build without editing the file:
+`arduino-cli compile … --build-property "compiler.cpp.extra_flags=-DENABLE_LDR=1 -DENABLE_RTC=1"`. All four combinations compile (0 errors, 0 warnings). The boot log prints `features: LDR off, RTC off`.
+
+**The board** is a D1 mini **Pro** (CP2104 USB bridge, `/dev/ttyUSB0`). `esptool flash-id` reports **16 MB** flash (JEDEC `5e 4018`) although the product photo said "4M". The `d1_mini` target (4 MB layout) runs fine on it; the rest of the chip is simply unused. The factory contents of the first 4 MB (everything the build overwrites) are saved in `~/Arduino/jlc_matrix_clock/backup/d1minipro-factory-first4MB.bin` (git-ignored). Reading beyond 4 MB failed at 921600 baud ("serial data stream stopped"), so the upper 12 MB are not backed up (untouched by this layout).
+
 ```bash
 cd ~/Arduino/jlc_matrix_clock
 cp secrets.example.h secrets.h      # edit WiFi (git-ignored); once only
@@ -55,6 +63,18 @@ python3 web/make_header.py          # only after editing web/index.html
 arduino-cli compile --fqbn esp8266:esp8266:d1_mini --output-dir /tmp/mcm-build .
 arduino-cli upload  --fqbn esp8266:esp8266:d1_mini -p /dev/ttyUSB0 --input-dir /tmp/mcm-build   # needs the user's OK
 ```
+
+**Over the air** (after one USB flash of a build that contains OTA, from then on no cable needed; needs the user's OK like any flash):
+
+```bash
+cd ~/Arduino/jlc_matrix_clock
+arduino-cli compile --fqbn esp8266:esp8266:d1_mini --output-dir /tmp/mcm-build .
+OTA_PASS=$(sed -n 's/^#define OTA_PASS *"\([^"]*\)".*/\1/p' secrets.h)
+python3 ~/.arduino15/packages/esp8266/hardware/esp8266/3.1.2/tools/espota.py \
+    -i clockmatrix.local -p 8266 --auth="$OTA_PASS" -f /tmp/mcm-build/jlc_matrix_clock.ino.bin
+```
+
+`espota.py` is the very tool the core's own upload recipe runs; the core declares no password field for `arduino-cli upload` (not tried), so the direct call is the reliable route. If `clockmatrix.local` does not resolve, use the IP shown in the scroll after a WiFi connect. Afterwards check the *Firmware* line on the page: its build time must have changed. A build that crash-loops cannot be fixed over the air: reflash it over USB. If the clock's WiFi is down it opens its own AP, and OTA works over that too (`-i 192.168.4.1`).
 
 Libraries (installed 2026-12-20): Adafruit GFX 2.0.1, Adafruit BusIO 1.17.4, RTClib 2.1.4, ArduinoJson 7.4.3, and **Max72xxPanel** cloned from `github.com/markruys/arduino-Max72xxPanel` into `~/Arduino/libraries/` (not in the Arduino library index; legacy layout, no `library.properties`).
 
@@ -66,10 +86,15 @@ Libraries (installed 2026-12-20): Adafruit GFX 2.0.1, Adafruit BusIO 1.17.4, RTC
 | Display / scroll / message-timer / speed logic | **tested in the desktop mockup only** (headless dump + GUI + curl against the mockup's identical API) |
 | Web page rendering | **tested** in a browser against the mockup server; not served by the ESP yet |
 | Christmas effects (lights, 5 scenes incl. fireworks, countdown) | **tested in the desktop mockup only**; not implemented in the firmware; sprite art is a first pass judged at LED resolution on screen, not on the real modules |
-| Flash to the D1 mini | **untested** |
+| OTA build (ArduinoOTA + progress bar + password guard) | **compiles** (2026-12-24, 524 KB of the 1019 KB limit); the guard was checked to reject a missing and a too-short `OTA_PASS`; **OTA tested on the device** (2026-12-24): 520 KB sent over WiFi, clock back in ~4 s on the new build, settings kept. (`espota.py -r` prints thousands of progress characters: leave it off) |
+| Flash to the D1 mini (USB, bare board, flags LDR/RTC off) | **tested** (2026-12-24): hash verified, boots; serial log shows banner, build stamp and `features` line |
+| IP announcement on the matrix, status LED, button IP | serial side **tested** (2026-12-24: `IP 192.168.1.173` printed right after `WiFi up`; one weather fetch at boot); matrix scroll, button path and LED **untested** (display and button not wired; the user can eyeball the LED) |
+| Fallback AP | **tested** (2026-12-24, no WiFi configured): `MatrixClock-Setup` appears ~60 s after boot (WPA2, channel 1, full signal); **tested** (2026-12-24): the first build (AP+STA) delivered the page cut off on a phone; after switching to AP-only with retry bursts it loads fully; WiFi credentials set from the page on the phone joined the home network |
+| Chip / flash identification | **tested** (2026-12-24): ESP8266EX, 26 MHz crystal, **16 MB** flash (photo said 4M) |
 | MAX7219 at 3.3 V logic from the D1 mini | **untested** |
-| NTP / DST-free Buenos Aires time on device | **untested** |
-| Open-Meteo HTTPS fetch on the ESP8266 (BearSSL, `setInsecure`) | **untested** (the mockup's `--live` mode is also untested) |
+| NTP / DST-free Buenos Aires time on device | **tested** (2026-12-24): page shows the correct local time, source NTP |
+| Web page and API on the LAN | **tested** (2026-12-24): 25/25 complete fetches of the 8 KB page from the PC (~60 ms), `clockmatrix.local` resolves, message push/clear via API, status JSON |
+| Open-Meteo HTTPS fetch on the ESP8266 (BearSSL, `setInsecure`) | **tested** (2026-12-24): `weather ok: 29.9C 59%` in the serial log and on the page (the mockup's `--live` mode is still untested) |
 | DS1307 read/write behind the level shifter | **untested** |
 | LDR auto-brightness mapping | **untested** (mapping copied from the Uno sketch; divider differs) |
 | Button on D6, `CLR` flash | **untested** |
@@ -85,4 +110,4 @@ Libraries (installed 2026-12-20): Adafruit GFX 2.0.1, Adafruit BusIO 1.17.4, RTC
 
 ## Not done yet (ideas)
 
-OTA updates, captive-portal WiFi setup (the AP serves the normal page instead), persisting queued messages across reboots, rain/forecast data.
+captive-portal WiFi setup (the AP serves the normal page instead), persisting queued messages across reboots, rain/forecast data.

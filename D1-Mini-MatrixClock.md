@@ -25,9 +25,9 @@ Clock `HH:MM` for 10 s (colon blinks 1 s on / 1 s off) → one scroll of `Dom 20
 | OTA | ArduinoOTA on port 8266, password `OTA_PASS` from `secrets.h` (required, ≥ 8 chars: the build fails without it). The matrix shows `OTA` + a progress bar; on failure `ERR` for 2 s and the clock carries on. Speed, brightness and WiFi settings survive an update (LittleFS is a separate partition). The web page's Estado card shows the running firmware's build time. |
 | Web | `http://clockmatrix.local` or the IP (scrolled once after each WiFi connect). Optional `WEB_TOKEN` in `secrets.h` → POSTs need header `X-Token` (page: Token field). |
 
-## Christmas theme
+## Christmas / New Year theme
 
-Runs in the firmware (`fx.h`, a C++ port of `sim/effects.py`) and in the desktop simulator (`python3 sim/matrix_sim.py`; `--date 2026-12-25` fakes the day, `--gif clock,tree,… out.gif 8` renders previews). Theme **mode** on the page's *Navidad* card (stored in flash): *Auto* = 1 Dec – 6 Jan, *Siempre*, *Apagado*; the lights and the scenes can be switched off separately, and the card's buttons play any scene right now, on any day (`POST /api/scene name=tree|sleigh|gift|stars|fireworks`, `POST /api/theme mode=auto|on|off garland=0|1 scenes=0|1`).
+Runs in the firmware (`fx.h`, a C++ port of `sim/effects.py`) and in the desktop simulator (`python3 sim/matrix_sim.py`; `--date 2026-12-25` fakes the day, `--gif clock,tree,… out.gif 8` renders previews). Theme **mode** on the page's *Navidad* card (stored in flash): *Auto* = 8 Dec – 6 Jan (8 Dec is the day the tree goes up in Argentina), *Siempre*, *Apagado*; the lights and the scenes can be switched off separately, and the card's buttons play any scene right now, on any day (`POST /api/scene name=tree|sleigh|gift|stars|fireworks`, `POST /api/theme mode=auto|on|off garland=0|1 scenes=0|1`).
 
 | Effect | What it does |
 |---|---|

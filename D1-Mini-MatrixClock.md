@@ -57,6 +57,14 @@ The old module the harness was built for, and the board that replaces it (pin la
 
 MAX7219 logic-high needs ≈ 3.5 V and the ESP gives 3.3 V: marginal but usually fine. **If the display glitches, add a 74AHCT125 on CLK/DIN/CS.**
 
+### The MAX7219 display modules
+
+The five 8×8 modules are daisy-chained: the D1 mini connects only to the **input header of the first module** (`VCC GND DIN CS CLK`, in that order along the header); each module's output header (`VCC GND DOUT CS CLK`) feeds the next module's input, with DOUT → DIN. In the schematic of a module of this type, `CLK` and `CS` (LOAD) run straight through the chain while data (`DIN` → `DOUT`) is passed from chip to chip, which is why the sketch declares five horizontal displays on a single CS pin. Reference images (third-party, from circuitdigest.com):
+
+| Module pinout ([full size](MAX7219-Based-LED-Dot-Matrix-Display-Module-Pinout.webp)) | Module schematic ([full size](MAX7219-LED-Dot-Matrix-Display-Module-Circuit-Diagram.png)) |
+|---|---|
+| <img src="MAX7219-Based-LED-Dot-Matrix-Display-Module-Pinout.webp" alt="MAX7219 8x8 module pinout: input and output headers" width="330"> | <img src="MAX7219-LED-Dot-Matrix-Display-Module-Circuit-Diagram.png" alt="MAX7219 module schematic: MAX7219CNG, 8x8 matrix, JP1 input and JP2 output headers" width="430"> |
+
 ## Build / flash
 
 **Feature flags** at the top of the sketch: `ENABLE_LDR` and `ENABLE_RTC` (default **0** for the first bring-up with only the display wired). A disabled part's pins are never touched: no `Wire`/I²C init, no `A0` reads, "Auto (LDR)" is refused and hidden on the page, brightness stays at a fixed level 3. Override per build without editing the file:
